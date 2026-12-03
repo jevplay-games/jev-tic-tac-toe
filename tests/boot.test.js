@@ -25,11 +25,6 @@ const apiFor=client=>async(path,{method='GET',body}={})=>{
 async function setup(t,overrides={}){const env=environment(overrides);t.after(()=>env.DB.close());return {env,client:await browser(env)};}
 const meOf=async client=>(await client.request('/api/me')).data;
 
-test('a live prior match is restored and no create is attempted',async()=>{
-  const api=fakeApi({'GET /api/matches/m1':live()});
-  const r=await resolveInitialMatch({me:{activeMatchId:'m1'},api,request:holder()});
-  assert.equal(r.status,'resumed');assert.equal(r.match.id,'m1');assert.deepEqual(api.calls,['GET /api/matches/m1']);
-});
 test('no prior match creates exactly one and clears the request on success',async()=>{
   const request=holder(),created=live({id:'m2'});
   const api=fakeApi({'POST /api/matches':created});
@@ -94,12 +89,18 @@ test('singleFlight shares one run among concurrent callers and allows a fresh ru
   assert.equal(await boot(),2);
 });
 
-test('server: reload with a live match restores it and creates no duplicate',async t=>{
-  const {env,client}=await setup(t);const api=apiFor(client),m=await start(client);
+test('server: reload restores the live match without attempting a write', async t => {
+  const {env, client} = await setup(t);
+  const read = apiFor(client), m = await start(client), writes = [];
+  const api = (path, options) => {
+    if (options?.method === 'POST') writes.push(path);
+    return read(path, options);
+  };
   for(let reload=0;reload<3;reload++){
     const r=await resolveInitialMatch({me:await meOf(client),api,request:holder()});
     assert.equal(r.status,'resumed');assert.equal(r.match.id,m.id);
   }
+  assert.deepEqual(writes, []);
   assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM matches').first()).n,1);
 });
 test('server: a new session on the same account restores the signed-in player’s live match',async t=>{
@@ -128,13 +129,10 @@ test('server: concurrent initialization from two tabs under the boot lock yields
   assert.equal(a.match.id,b.match.id);assert.deepEqual([a.status,b.status].sort(),['created','resumed']);
   assert.equal((await env.DB.prepare('SELECT COUNT(*) n FROM matches').first()).n,1);
 });
-test('withBootLock runs directly when Web Locks is unavailable',async()=>{
-  assert.equal(await withBootLock(async()=>'ran',null),'ran');
-  assert.equal(await withBootLock(async()=>'ran',{}),'ran');
-});
 test('server: without Web Locks, overlapping initializations still end with one active match both tabs show',async t=>{
   const {env,client}=await setup(t);const api=apiFor(client),me=await meOf(client);
-  const runs=await Promise.all([1,2,3,4].map(()=>withBootLock(()=>resolveInitialMatch({me,api,request:holder()}),null)));
+  const runs = await Promise.all([null, {}, null, {}].map(locks =>
+    withBootLock(() => resolveInitialMatch({me, api, request: holder()}), locks)));
   assert.equal(new Set(runs.map(r=>r.match.id)).size,1);
   assert.deepEqual(runs.map(r=>r.status).sort(),['created','resumed','resumed','resumed']);
   assert.equal((await env.DB.prepare("SELECT COUNT(*) n FROM matches WHERE status IN ('human_turn','jev_pending')").first()).n,1);
