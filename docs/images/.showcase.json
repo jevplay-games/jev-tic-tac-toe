@@ -1,0 +1,137 @@
+{
+ "evidence": {
+  "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+  "inputs": {
+   "description": "Tic-tac-toe against Jev with an authoritative backend, verified leaderboards and exhaustive rules-space analytics.",
+   "icon_sha256": "b87f2ed097b2bd102c1b1179c4eddb979b1d7be702d2f2dbf0660f9565572fde",
+   "language": "JavaScript",
+   "license": "MIT",
+   "override_sha256": null,
+   "owner": "jevplay-games",
+   "repo": "jev-tic-tac-toe",
+   "topics": [
+    "browser-game",
+    "cloudflare-workers",
+    "javascript",
+    "jev",
+    "tic-tac-toe",
+    "typesafe"
+   ],
+   "type": "game",
+   "visibility": "public"
+  },
+  "missing": [
+   "generation:docs/images/banner.png",
+   "generation:docs/images/card.svg",
+   "staged:docs/images/banner.png",
+   "staged:docs/images/card.svg"
+  ],
+  "outputs": {
+   "README.md": {
+    "sha256": "32e8ed011553f730ec3291686f97764f9b21fc6f18b0b634f8c7f309800e9ee7"
+   },
+   "assets/banner.png": {
+    "sha256": "2a79dfabab5d8b6c06f5e27db95aa2b1c203ed016f9c68fd859e2fbb894ae350"
+   },
+   "docs/images/banner.png": {
+    "sha256": "f9b828e30df011c41ebcf3134781179e99533a7a4edb48db3e2f6e3b95d38000"
+   },
+   "docs/images/card.svg": {
+    "sha256": "c1cb264ff4a768e1f8a917638b57200812a9800e6bd47a3c82ad963707491d2b"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 41080,
+   "chips": [
+    {
+     "box": [
+      520,
+      257.9,
+      99.5,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Node.js"
+    },
+    {
+     "box": [
+      631.5,
+      257.9,
+      122.8,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Runbooks"
+    },
+    {
+     "box": [
+      766.3,
+      257.9,
+      80.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Tests"
+    }
+   ],
+   "fingerprint": "712be091df9ad4bbd6f52b0c67bef1a83612682943cfb55fefdf02e4776e5674",
+   "icon_source": "family-wordmark",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1380948551,
+   "scale": 1,
+   "sha256": "f9b828e30df011c41ebcf3134781179e99533a7a4edb48db3e2f6e3b95d38000",
+   "staged_description": {
+    "live_description_sha256": "209f18a58b0b2bb46dfb87ac7d72dc6652a241ee205ffbcd3d3789c6a3157734",
+    "sha256": "0be7ac4c0e5ef1e3455b4b87b9f0aad478c3423400969e7648f88754a2953b45",
+    "text": "Tic-Tac-Typed: play a browser tic-tac-toe game against Jev at jevplay.games."
+   }
+  },
+  "card.svg": {
+   "bytes": 14451,
+   "fingerprint": "d63fffbf81af9eedea035035289d909698088cb86563c3ea2cc6a00057fea700",
+   "repository_id": 1380948551,
+   "sha256": "c1cb264ff4a768e1f8a917638b57200812a9800e6bd47a3c82ad963707491d2b",
+   "staged_description": {
+    "live_description_sha256": "209f18a58b0b2bb46dfb87ac7d72dc6652a241ee205ffbcd3d3789c6a3157734",
+    "sha256": "0be7ac4c0e5ef1e3455b4b87b9f0aad478c3423400969e7648f88754a2953b45",
+    "text": "Tic-Tac-Typed: play a browser tic-tac-toe game against Jev at jevplay.games."
+   }
+  }
+ },
+ "provenance": {
+  "fingerprint": "3c342a56a36cfbae3f449223f51ec10a6da3b74486a1bd3a403aa70425fbeb9a",
+  "first_run_at": "2026-12-03T01:59:44Z",
+  "last_changed_at": "2026-12-03T02:01:22Z",
+  "last_run_at": "2026-12-03T02:01:22Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 2,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/banner.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg"
+  ],
+  "target": {
+   "id": "jevplay-games/jev-tic-tac-toe",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
