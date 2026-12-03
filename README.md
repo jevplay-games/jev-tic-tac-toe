@@ -20,7 +20,7 @@
 ![Status: live, in Discord](https://img.shields.io/badge/Status-live%2C%20in%20Discord-E551BA?style=flat-square&labelColor=1E1E1E)
 ![Node: 22.16+](https://img.shields.io/badge/Node-22.16%2B-F386A1?style=flat-square&labelColor=1E1E1E)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F386A1?style=flat-square&labelColor=1E1E1E)
-![License: MIT](https://img.shields.io/badge/License-MIT-F386A1?style=flat-square&labelColor=1E1E1E)
+![License: MIT](https://img.shields.io/badge/License-MIT-DEDEDE?style=flat-square&labelColor=1E1E1E)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Discord and ranked play](#discord-and-ranked-play) · [Analytics](#analytics-and-integrity) · [Verify](#verify-the-implementation) · [Benchmark](#benchmark-independently-of-the-ui) · [Repository layout](#repository-layout) · [Contributing](#contributing)
 
