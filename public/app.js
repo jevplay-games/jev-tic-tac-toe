@@ -1,6 +1,7 @@
 import {createInitialState,applyAction,getLegalActions,getOutcome,getPlayerToMove,replay,coordinate} from './game/rules.js';
 import {minimaxAction} from './game/oracle.js';
 import {inspectMove,csv} from './game/analytics.js';
+import {initReports} from './reports.js';
 import {resolveInitialMatch,singleFlight,createRequestHolder,withBootLock} from './game/boot.js';
 
 const $=id=>document.getElementById(id);
@@ -21,7 +22,7 @@ const sourceName=s=>({'jev':'Jev','human':'Human','forced':'Forced','fallback-mi
 let me=null,match=null,busy=false,pendingCell=null,pendingAction=null,replayPly=null;
 let boot={state:'loading',stage:null};
 const createRequest=createRequestHolder(()=>({requestId:newId(),humanMark:$('human-mark').value,difficulty:$('difficulty').value,ranked:$('ranked').checked}));
-let backend=false,scope='world',leaderNext=null,historyNext=null,summary=null;
+let backend=false,summary=null,reports=null;
 let resumeTimer=null,bootEpoch=0,autoPolls=0;
 const maxAutoPolls=30;
 const preferences=readPreferences();
@@ -47,7 +48,7 @@ async function api(path,{method='GET',body}={}){
   if(!response.ok){const error=new Error(data.error??'Request failed');error.status=response.status;error.detail=data.detail;throw error;}
   return data;
 }
-function humanMessage(error){const messages={discord_not_configured:'Discord is not configured on this host.',fresh_discord_context_required:'Launch /play tic-tac-typed in a Discord channel to view its community leaderboard.',rate_limit:'The request limit was reached. Your existing match is preserved.',active_match_exists:'Resume or resign the existing match before starting another.',jev_not_configured:'Ranked play needs a server-side Jev API key.',csrf_rejected:'The session changed. Reload the page before continuing.',launch_expired:'This Discord launch expired. Run /play tic-tac-typed again.',launch_user_mismatch:'This personal launch belongs to a different Discord account.'};return messages[error.message]??error.message;}
+function humanMessage(error){const messages={discord_not_configured:'Discord is not configured on this host.',fresh_discord_context_required:'Launch /play tic-tac-typed in a Discord channel to view its community leaderboard.',rate_limit:'The request limit was reached. Your existing match is preserved.',active_match_exists:'Resume or resign the existing match before starting another.',jev_not_configured:'Ranked play needs a server-side Jev API key.',csrf_rejected:'The session changed. Reload the page before continuing.',player_not_in_scope:'This player has no ranked results here.',match_not_found:'This match is not in your record.',launch_expired:'This Discord launch expired. Run /play tic-tac-typed again.',launch_user_mismatch:'This personal launch belongs to a different Discord account.'};return messages[error.message]??error.message;}
 function makeBoard(){
   for(let cell=0;cell<9;cell++){
     const button=element('button',null,'cell');button.type='button';button.dataset.cell=cell;button.setAttribute('aria-label',`${coordinate(cell)}, empty`);
@@ -146,7 +147,7 @@ async function acceptMatch(data,{auto=true}={}){
     if(autoPolls>=maxAutoPolls)notice('Jev is still working on this move. Use Reconnect to check again.');
     else resumeTimer=setTimeout(()=>{if(boot.state==='ready')resume(false);},1800);
   }
-  if(['complete','void'].includes(match.status)&&!match.local){loadLeaderboard();loadAnalytics();}
+  reports?.matchChanged();
 }
 async function startGame(){
   if(busy)return;
@@ -199,7 +200,7 @@ async function resume(manual=true){
     const recovered=boot.state==='error'&&boot.stage!=='connect'&&backend;
     if(recovered){retireErrorNote();setBoot('ready');}
     await acceptMatch(data);
-    if(recovered)loadLeaderboard();
+    if(recovered)reports?.refresh();
   }catch(e){
     if(!current())return;
     if(manual){if(boot.state==='error')errorNote(humanMessage(e));else notice(humanMessage(e));}
@@ -238,7 +239,7 @@ const runBoot=singleFlight(()=>withBootLock(async()=>{
     errorNote(`${bootStageText[result.stage]} ${describeBootError(result.error)} Your existing game is unchanged. Retry to continue.`);setBoot('error',result.stage);return;
   }
   await acceptMatch(result.match);setBoot('ready');
-  loadLeaderboard();
+  reports?.refresh();
 }));
 function localNote(){errorNote('The game service is not responding. This is practice against a perfect-play opponent in your browser, not Jev: unranked and not recorded. Retry to play Jev.');}
 async function startLocal(){
@@ -261,26 +262,10 @@ function renderPostgame(){
   $('move-table').replaceChildren(...match.actions.map(a=>tableRow([a.analysis.ply,a.actor==='human'?'You':'Opponent',coordinate(a.cell),sourceName(a.decision?.source??'human'),`${outcomeName(a.analysis.valueBefore)} → ${outcomeName(a.analysis.valueAfter)}`,a.analysis.regret,a.analysis.optimal?'Yes':'No',ms(a.decision?.latencyMs)])));
   $('raw-evidence').textContent=JSON.stringify({audit:match.audit??{ok:null,reason:'browser_only_untrusted'},events:match.events,decisions:match.actions.filter(a=>a.decision).map(a=>({ply:a.analysis.ply,...a.decision}))},null,2);
 }
-async function loadLeaderboard(next=false){
-  if(!backend){$('leader-note').textContent='The leaderboard requires the game backend.';return;}
-  try{
-    const params=new URLSearchParams({scope,difficulty:$('leader-profile').value,mark:$('leader-mark').value,...(next?leaderNext??{}:{})});
-    const data=await api(`/api/leaderboard?${params}`);leaderNext=data.next;
-    $('leader-table').replaceChildren(...data.entries.map(r=>tableRow([r.provisional?'Provisional':r.rank,r.displayName,pct(r.resultRate),r.wins,r.draws,r.losses,r.games])));
-    $('leader-note').textContent=data.entries.length?`Result rate = (wins + 0.5 × draws) / games. Configuration ${data.configHash.slice(0,12)}.`:'No verified results in this configuration yet.';
-    $('leader-more').hidden=!leaderNext;
-  }catch(e){$('leader-table').replaceChildren();$('leader-note').textContent=humanMessage(e);$('leader-more').hidden=true;}
-}
-function metric(label,value,description){const div=element('div',null,'panel metric');div.append(element('span',label),element('strong',value),element('small',description));return div;}
 function keyValues(target,rows){$(target).replaceChildren(...rows.map(([label,value])=>{const row=element('div',null,'kv');row.append(element('span',label),element('strong',value));return row;}));}
-async function loadAnalytics(){
-  if(!backend)return;
-  try{
-    const params=new URLSearchParams();if($('analytics-profile').value)params.set('difficulty',$('analytics-profile').value);if($('analytics-mark').value)params.set('mark',$('analytics-mark').value);
-    const data=await api(`/api/analytics?${params}`);summary=data.summary;
-    $('analytics-coverage').textContent=`${data.coverage.matchesIncluded} matches included${data.coverage.truncated?' · newest 500 only; export for full history':''}`;
-    const live=summary.bySource.jev,totals=summary.summary;
-    $('metric-grid').replaceChildren(metric('Completed matches',fmt(summary.matches),`${summary.wins} wins · ${summary.draws} draws · ${summary.losses} losses`),metric('Human result rate',pct(summary.resultRate),'Descriptive; may mix configurations'),metric('Live Jev optimal moves',pct(live?.optimalRate),`${fmt(live?.moves??0)} actual model decisions`),metric('Live Jev p95 latency',ms(live?.latencyMs?.p95),'Decision wall time · measured, not simulated'),metric('Fallback moves',fmt(totals.fallback),'Excluded from official Jev rankings'),metric('Verified ranked matches',fmt(summary.rankedEligible),'Same-configuration leaderboard cohorts'));
+/** The all-sources panels of My record, drawn from the summary that reports.js loaded. */
+function renderSources(next){
+    summary=next;const live=summary.bySource.jev,totals=summary.summary;
     $('source-table').replaceChildren(...Object.entries(summary.bySource).map(([source,s])=>tableRow([sourceName(source),s.moves,pct(s.optimalRate),fmt(s.meanRegret,3),s.avoidableLosses])));
     keyValues('latency-detail', [['Jev p50 / p95 / p99',`${ms(live?.latencyMs?.p50)} / ${ms(live?.latencyMs?.p95)} / ${ms(live?.latencyMs?.p99)}`],['Transport retries',fmt(totals.retries)],['Forced placements',fmt(totals.forced)],['Input / output tokens',`${fmt(totals.inputTokens)} / ${fmt(totals.outputTokens)}`],['Responses with token usage',`${totals.usageKnown} / ${totals.jevCalls}`],['Attempts with unknown billing usage',fmt(totals.unknownAttemptUsage)],['Known estimated cost (operator prices)',totals.knownEstimatedCostUsd===null?'Not configured':`$${totals.knownEstimatedCostUsd.toFixed(6)}`],['Mean human dwell',ms(totals.humanDwellMs.mean)]]);
     const calibration=live?.calibration;
@@ -288,25 +273,22 @@ async function loadAnalytics(){
     $('ply-table').replaceChildren(...Object.entries(summary.byPly).filter(([,s])=>s.moves).map(([ply,s])=>tableRow([ply,s.moves,pct(s.optimalRate),fmt(s.meanRegret,3),`${s.missedWins} / ${s.winOpportunities}`,`${s.missedBlocks} / ${s.blockOpportunities}`])));
     $('cohort-list').replaceChildren(...Object.entries(summary.byCohort).map(([hash,c])=>{const row=element('div',null,'cohort');row.append(element('p',`${c.config.modelId} · ${profileName(c.config.difficulty)} · human ${c.humanMark} · ${c.matches} matches`),element('code',hash));return row;}));
     renderHeatmap();
-  }catch(e){$('analytics-coverage').textContent=humanMessage(e);}
 }
 function renderHeatmap(){const counts=summary?.bySource?.[$('heatmap-source').value]?.cellCounts??Array(9).fill(0),max=Math.max(...counts,1);$('heatmap').replaceChildren(...counts.map((n,cell)=>{const box=element('div',null,`heat-cell level${n?Math.max(1,Math.ceil(n/max*4)):0}`);box.append(element('small',coordinate(cell)),element('b',fmt(n)));return box;}));}
-async function loadHistory(next=false){
-  if(!backend){$('history-note').textContent='Records require the game backend.';return;}
-  try{
-    const data=await api(`/api/history?${new URLSearchParams(next?historyNext??{}:{})}`);historyNext=data.next;
-    if(!next)$('history-table').replaceChildren();
-    for(const m of data.matches){const button=element('button','Open','text-button');button.addEventListener('click',async()=>{if(match&&!['complete','void'].includes(match.status)&&match.id!==m.id){notice('Finish or resign your active match before inspecting a different replay.');return;}await acceptMatch(m);showView('play');$('postgame').scrollIntoView({block:'start'});});$('history-table').append(tableRow([new Date(m.startedAt).toLocaleString(),profileName(m.config.difficulty),m.humanMark,m.outcome??m.status,m.eligible?'Ranked':'Unranked',m.actions.length,button]));}
-    $('history-note').textContent=data.matches.length?'':'No server matches yet.';$('history-more').hidden=!historyNext;
-  }catch(e){$('history-note').textContent=humanMessage(e);}
-}
 function download(name,data,type='application/json'){const link=element('a');const url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type}));link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function movesCsv(m){return csv(m.actions.map(a=>({matchId:m.id,configHash:m.configHash,profile:m.config.difficulty,humanMark:m.humanMark,ply:a.analysis.ply,actor:a.actor,cell:coordinate(a.cell),source:a.decision?.source??'human',board:a.analysis.board,valueBefore:a.analysis.valueBefore,valueAfter:a.analysis.valueAfter,regret:a.analysis.regret,optimal:a.analysis.optimal,missedImmediateWin:a.analysis.missedImmediateWin,missedNecessaryBlock:a.analysis.missedNecessaryBlock,latencyMs:a.decision?.latencyMs??null,serverDwellMs:a.serverDwellMs??null,confidence:a.decision?.response?.answers?.preference?.confidence??null,inputTokens:a.decision?.response?.usage?.input_tokens??null,outputTokens:a.decision?.response?.usage?.output_tokens??null})) );}
 async function exportAll(){
   $('export-all').disabled=true;
   try{const matches=[];let cursor={};do{const page=await api(`/api/history?${new URLSearchParams({...cursor,limit:100})}`);matches.push(...page.matches);cursor=page.next;}while(cursor);download(`tic-tac-typed-matches-${new Date().toISOString().slice(0,10)}.json`,{schemaVersion:1,exportedAt:new Date().toISOString(),scope:'own-account-or-session',matches});notice(`Exported ${matches.length} matches. Community IDs may be present; review before sharing.`);}catch(e){notice(`Export stopped without a partial file: ${humanMessage(e)}`);}finally{$('export-all').disabled=false;}
 }
-function showView(view){for(const node of document.querySelectorAll('.view'))node.hidden=node.id!==`view-${view}`;for(const button of document.querySelectorAll('[data-view]')){button.classList.toggle('active',button.dataset.view===view);if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}if(view==='analytics')loadAnalytics();if(view==='records')loadHistory();}
+/** Play and Reports are two views of one page: switching hides, never rebuilds, so the game is exactly as it was left. */
+function showView(view,record=true){
+  for(const node of document.querySelectorAll('.view'))node.hidden=node.id!==`view-${view}`;
+  for(const button of document.querySelectorAll('[data-view]')){const on=button.dataset.view===view;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
+  $('skip-link').setAttribute('href',view==='play'?'#board':'#view-reports');$('skip-link').textContent=view==='play'?'Skip to game':'Skip to reports';
+  if(record)try{history.pushState(null,'',`${location.pathname}${location.search}${view==='reports'?'#reports':''}`);}catch{/* An embedded frame may refuse history; the view still changes. */}
+  if(view==='reports')reports.show();else reports.hide();
+}
 async function initialize(){
   makeBoard();if(['easy','normal','hard','jev'].includes(preferences.difficulty))$('difficulty').value=preferences.difficulty;if(['X','O'].includes(preferences.humanMark))$('human-mark').value=preferences.humanMark;
   if(preferences.analysis===false)$('analysis-toggle').checked=false;
@@ -315,16 +297,16 @@ async function initialize(){
   $('new-game').addEventListener('click',startGame);$('resign').addEventListener('click',()=>resign());$('reconnect').addEventListener('click',()=>resume());
   for(const id of ['difficulty','human-mark'])$(id).addEventListener('change',()=>{savePreferences();renderGame();});
   for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>showView(button.dataset.view));
-  for(const button of document.querySelectorAll('[data-scope]'))button.addEventListener('click',()=>{scope=button.dataset.scope;for(const b of document.querySelectorAll('[data-scope]'))b.classList.toggle('selected',b===button);leaderNext=null;loadLeaderboard();});
-  for(const id of ['leader-profile','leader-mark'])$(id).addEventListener('change',()=>loadLeaderboard());$('leader-more').addEventListener('click',()=>loadLeaderboard(true));
+  reports=initReports({api,state:()=>({me,backend,match}),message:humanMessage,notice,download,movesCsv,csv,sources:renderSources});
+  globalThis.addEventListener?.('popstate',()=>showView(location.hash==='#reports'?'reports':'play',false));
+  $('open-log').addEventListener('click',()=>{if(!match)return;const id=match.id;showView('reports');reports.openMatch(id);});
   $('show-rules').addEventListener('click',()=>$('rules-dialog').showModal());$('show-privacy').addEventListener('click',()=>$('privacy-dialog').showModal());for(const b of document.querySelectorAll('[data-close-dialog]'))b.addEventListener('click',()=>b.closest('dialog').close());
   $('replay-step').addEventListener('input',()=>{replayPly=Number($('replay-step').value);$('replay-output').textContent=`${replayPly} / ${match.actions.length}`;renderGame();});$('return-live').addEventListener('click',()=>{replayPly=null;$('replay-step').value=match.actions.length;$('replay-output').textContent='Final';renderGame();});
   $('download-match').addEventListener('click',()=>download(`tic-tac-typed-${match.id}.json`,match));$('download-moves').addEventListener('click',()=>download(`tic-tac-typed-${match.id}-moves.csv`,movesCsv(match),'text/csv'));
-  $('refresh-analytics').addEventListener('click',loadAnalytics);for(const id of ['analytics-profile','analytics-mark'])$(id).addEventListener('change',loadAnalytics);$('heatmap-source').addEventListener('change',renderHeatmap);
-  $('refresh-records').addEventListener('click',()=>loadHistory());$('history-more').addEventListener('click',()=>loadHistory(true));$('export-all').addEventListener('click',exportAll);
+  $('heatmap-source').addEventListener('change',renderHeatmap);$('export-all').addEventListener('click',exportAll);
   $('logout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'});location.reload();}catch(e){notice(humanMessage(e));}});
   document.addEventListener('keydown',event=>{if(/^[1-9]$/.test(event.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')&&!$('view-play').hidden)place(Number(event.key)-1);});
-  renderGame();
+  renderGame();if(location.hash==='#reports')showView('reports',false);
   if(new URLSearchParams(location.search).has('frame_id')){
     try{bearer=(await (await import('/activity.js')).signInWithDiscord(api)).token;}
     catch(e){notice(`Could not sign in through Discord. ${humanMessage(e)}`);}

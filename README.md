@@ -110,6 +110,8 @@ Ranked matches require a signed-in account and an actual configured Jev service.
 
 ## Analytics and integrity
 
+Everything below is readable in the **Reports** view, beside Play: your record, community results, a match and decision explorer, a turn-by-turn Jev log, and a Jagged evidence file for a decision you think was poor. See [Reports](docs/REPORTS.md).
+
 Every accepted move records its legal alternatives, exact before/after value, optimal set, minimax regret, immediate-win/block opportunities, fork features, source, and timestamps. A Jev decision additionally retains the exact structured request, allowlisted response, model ID, probabilities, confidence, input hash, retry attempts, latency, and reported token usage.
 
 A per-match SHA-256-linked event sequence connects the manifest, prepared requests, results, accepted actions, completion, and verification. Exports can be independently replayed and checked without contacting Jev or Discord.

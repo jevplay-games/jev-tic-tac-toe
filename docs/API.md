@@ -17,7 +17,10 @@ For browser mutations: session cookie, exact `Origin`, and `X-CSRF-Token` from `
 | `POST /api/matches/:id/actions` | Place or resign with revision and idempotency key |
 | `POST /api/matches/:id/resume` | Resume a pending/expired own match; CSRF protected |
 | `GET /api/history` | Own account/session matches, up to 100 per page |
-| `GET /api/analytics` | Summary of latest 500 closed own matches, with explicit coverage |
+| `GET /api/analytics` | Summary, Jev quality, trend and builds of the latest 500 matching closed own matches, with explicit coverage. Filters: `difficulty`, `mark`, `config` (`all`, `current` or a hash), `days` (7, 30, 90, 365), `outcome`, `ranked` |
+| `GET /api/reports/matches` | Own matches as light rows, with the same filters and a cursor |
+| `GET /api/reports/decisions` | Computer moves in own closed matches. Extra filters: `source`, `quality`, `confidence` (minimum percent) |
+| `GET /api/reports/community` | Ranked result counts for `scope` world, server or channel, optionally one `player`. See [Reports](REPORTS.md) |
 | `GET /api/leaderboard` | Public world results or context-authorized guild/channel results |
 | `GET /api/admin/operations` | Optional anonymous operational counters, protected by separate bearer secret |
 
