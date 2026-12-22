@@ -8,8 +8,8 @@
    defines darker series colours here. Fills and swatches only; text stays ink. */
 :root{--x:var(--magenta);--o:var(--magenta);--cell-line:var(--ink);--chart-jev:#7A4E0B;--chart-human:#155A80}
 body{font-size:var(--fs-sm);line-height:1.6}
-/* The header is sticky: anything scrolled into view (Records > Open, the skip link, keyboard focus) lands below it. */
-html{scroll-padding-top:calc(var(--header-h) + var(--sa-t) + var(--s3))}
+/* The header is sticky: brand.css and brand.js keep anything scrolled into view (Records > Open, the skip link, keyboard
+   focus) below it. Do not add html{scroll-padding-top}: it makes the page jump when focus lands in the header. */
 button,.button{cursor:pointer;text-decoration:none;border:1px solid var(--ink);border-radius:var(--radius-sm);padding:var(--s2) var(--s4);min-height:var(--tap);color:var(--text);background:var(--raised);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);white-space:nowrap}
 button:disabled,select:disabled{cursor:not-allowed;opacity:.48}
 @media(hover:hover){button:not(:disabled):hover,.button:hover{background:var(--surface)}.primary:not(:disabled):hover{background:var(--accent)}}
@@ -178,6 +178,34 @@ dialog::backdrop{background:rgba(30,30,30,.6)}
 .dialog-content{padding:var(--s6)}
 .dialog-content p:not(.eyebrow){font-size:var(--fs-xs);color:var(--text);line-height:1.85}.dialog-content button{margin-top:var(--s2)}
 [hidden]{display:none!important}
+/* Play | Reports. The header shows the same pair from 900px, and the menu always has it. */
+.view-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);background:var(--paper)}
+.view-tabs button,.report-tabs button{min-height:var(--tap);border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-md,var(--fs-sm));--focus-offset:-3px}
+.view-tabs button.active,.report-tabs button.selected{background:var(--ink);color:var(--paper)}
+@media(max-height:560px),(min-width:900px){.view-tabs{display:none}}
+@media(max-width:899px) and (min-height:561px){.board-wrap{--fit-reserve:17.5rem}}
+.report-tabs{display:flex;overflow-x:auto;border:1px solid var(--ink);background:var(--paper);scrollbar-width:thin}
+.report-tabs button{flex:1 0 auto;padding:var(--s2) var(--s4);white-space:nowrap}
+.report{display:flex;flex-direction:column;gap:var(--s4);min-width:0}.report-heading{margin:var(--s3) 0 0}
+.report-filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:var(--s3);margin:var(--s3) 0}.report-filters select{width:100%}
+.analytics-grid>*,.report>*{min-width:0}
+.kv strong{text-align:right;overflow-wrap:anywhere}
+tbody th{font-weight:700;color:var(--text);border-bottom:1px solid var(--line-soft)}
+.trend{display:block;width:100%;height:9rem;background:var(--sunken);border:1px solid var(--line);margin:var(--s3) 0}
+.trend rect{stroke:var(--ink);stroke-width:.5}.trend .is-wins{fill:var(--ink)}.trend .is-draws{fill:var(--paper)}.trend .is-losses{fill:var(--pink)}
+.trend-legend{display:flex;gap:var(--s4);flex-wrap:wrap;font-size:var(--fs-2xs);margin:0 0 var(--s3)}.trend-legend span::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid var(--ink);margin-right:var(--s1);vertical-align:-2px}
+.trend-legend .is-wins::before{background:var(--ink)}.trend-legend .is-draws::before{background:var(--paper)}.trend-legend .is-losses::before{background:var(--pink)}
+.log-layout{display:grid;gap:var(--s4)}
+.log-turns{list-style:none;margin:0;padding:0;display:flex;gap:var(--s2);overflow-x:auto}.log-turns li{flex:none}
+.log-turn{min-height:var(--tap);width:100%;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--s2) var(--s3);background:var(--paper);--focus-offset:-3px}.log-turn small{color:var(--muted);font-size:var(--fs-2xs)}
+.log-turn.selected{background:var(--ink);color:var(--paper)}.log-turn.selected small{color:var(--paper)}
+.log-boards{display:grid;grid-template-columns:repeat(2,minmax(0,12rem));gap:var(--s4)}.log-boards figure{margin:0}.log-boards figcaption{font-size:var(--fs-2xs);color:var(--muted);margin-top:var(--s2)}
+.log-board{width:100%;height:auto;display:block}.log-board rect{fill:var(--sunken);stroke:var(--line)}.log-board rect.is-played{fill:var(--pink);stroke:var(--ink);stroke-width:2}
+.log-board text{font-family:var(--mono);font-size:24px;text-anchor:middle;dominant-baseline:middle;fill:var(--ink)}.log-board text.is-empty{font-size:9px;fill:var(--muted)}
+.missing{font-size:var(--fs-xs);padding-left:var(--s5);line-height:1.7;margin:0}
+.flag-form{display:grid;gap:var(--s3);justify-items:start}.flag-form label{width:100%}.flag-form textarea{font:inherit;font-size:max(16px,var(--fs-xs));color:var(--text);background:var(--sunken);border:1px solid var(--line);border-radius:0;padding:var(--s3);width:100%;resize:vertical}
+.flag-review:not(:empty){border-top:1px solid var(--line);margin-top:var(--s4);padding-top:var(--s3)}
+@media(min-width:900px){.log-layout{grid-template-columns:15rem minmax(0,1fr);align-items:start}.log-turns{flex-direction:column;overflow:visible;position:sticky;top:calc(var(--header-h) + var(--s3))}}
 /* Board first on small or short screens: the hero drops below the arena.
    Same trigger as brand.css, which cannot reach .jv-first through the view wrapper. */
 @media(max-width:600px),(max-height:950px){#view-play>.jv-first{order:-1}}
@@ -208,6 +236,7 @@ dialog::backdrop{background:rgba(30,30,30,.6)}
 @media(min-width:1280px){.account-identity{max-width:16rem}.arena{grid-template-columns:minmax(0,1.6fr) minmax(19rem,1fr)}.analytics-grid{grid-template-columns:1.45fr 1fr}}
 /* Tall screens put the hero above the arena (brand.css), so it joins the reserve. */
 @media(min-width:601px) and (min-height:951px){.board-wrap{--fit-reserve:27.5rem}}
+@media(min-width:601px) and (max-width:899px) and (min-height:951px){.board-wrap{--fit-reserve:30.5rem}}
 /* Short frames: shrink the chrome, never the board's ability to fit. */
 @media(max-height:560px){.board-wrap{--fit-reserve:10rem}.competitors{display:none}.jv-hero h1{font-size:var(--fs-xl);margin-bottom:var(--s2)}.jv-hero .subtitle{display:none}.game-panel{padding:var(--s3)}.turn-row{margin:var(--s2) auto 0}}
 /* Short AND wide (a landscape phone, a Discord picture-in-picture frame): the

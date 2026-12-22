@@ -5,7 +5,7 @@ import {interaction,redeemContext} from './discord.js';
 import {activityConfig,createActivitySession} from './activity.js';
 import {all,quota} from './store.js';
 import {createMatch,ownedMatch,publicMatch,act,driveJev,expireMatch,maintenance,configuration} from './matches.js';
-import {analytics,history,leaderboard} from './reporting.js';
+import {analytics,history,leaderboard,community,reportMatches,reportDecisions} from './reporting.js';
 
 export const SECURITY_HEADERS={
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
@@ -59,6 +59,9 @@ async function api(request,env,url) {
   if(path==='/api/history'&&method==='GET')return json(await history(env,session,url));
   if(path==='/api/analytics'&&method==='GET')return json(await analytics(env,session,url));
   if(path==='/api/leaderboard'&&method==='GET')return json(await leaderboard(env,session,url));
+  if(path==='/api/reports/matches'&&method==='GET')return json(await reportMatches(env,session,url));
+  if(path==='/api/reports/decisions'&&method==='GET')return json(await reportDecisions(env,session,url));
+  if(path==='/api/reports/community'&&method==='GET')return json(await community(env,session,url));
   const match=path.match(/^\/api\/matches\/([a-f0-9-]{36})(?:\/(actions|resume))?$/);
   if(match){
     if(!match[2]&&method==='GET')return json(publicMatch(await ownedMatch(env,session,match[1])));

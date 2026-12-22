@@ -89,6 +89,10 @@ export async function completeLogin(request,env) {
   const raw=randomToken(),newHash=await sha256(raw);
   await env.DB.batch([
     env.DB.prepare('INSERT INTO sessions(token_hash,user_id,csrf,pending_launch,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?)').bind(newHash,user.id,randomToken(),session.pending_launch??null,at,at,at+604800000),
+    // Keep a guest's match in progress through sign-in, still unranked and still a guest match. An account that already has
+    // a match in progress keeps that one instead, so it never holds two.
+    env.DB.prepare(`UPDATE matches SET owner_session=? WHERE owner_session=? AND user_id IS NULL AND status IN ('human_turn','jev_pending')
+      AND NOT EXISTS (SELECT 1 FROM matches AS own WHERE own.user_id=? AND own.status IN ('human_turn','jev_pending'))`).bind(newHash,session.token_hash,user.id),
     env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(session.token_hash)
   ]);
   // OAuth tokens intentionally remain in memory only and are not logged or persisted.

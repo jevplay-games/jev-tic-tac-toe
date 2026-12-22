@@ -8,7 +8,9 @@ export async function quota(env,subject,limit,windowMs) {
   const row=await one(env,'INSERT INTO quotas(id,n,expires_at) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET n=n+1 WHERE n<? RETURNING n',id,(bucket+1)*windowMs,limit);
   assert(row,429,'rate_limit');return row.n;
 }
-export async function getMatch(env,id) {const row=await one(env,'SELECT doc FROM matches WHERE id=?',id);return row?JSON.parse(row.doc):null;}
+// The owner_session column is the owner. Sign-in moves a guest's match by changing that column alone (server/auth.js), and
+// saveMatch never writes it, so a move or a Jev reply in flight cannot hand the match back to the old session.
+export async function getMatch(env,id) {const row=await one(env,'SELECT doc,owner_session FROM matches WHERE id=?',id);return row?{...JSON.parse(row.doc),ownerSession:row.owner_session}:null;}
 export function matchParams(doc) {return [doc.revision,doc.status,doc.eligible?1:0,doc.outcome??null,doc.termination??null,doc.finishedAt??null,JSON.stringify(doc)];}
 export async function saveMatch(env,doc,expectedRevision) {
   const result=await run(env,'UPDATE matches SET revision=?,status=?,eligible=?,outcome=?,termination=?,finished_at=?,doc=? WHERE id=? AND revision=?',...matchParams(doc),doc.id,expectedRevision);
