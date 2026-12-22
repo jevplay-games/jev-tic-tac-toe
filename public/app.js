@@ -25,8 +25,11 @@ let backend=false,scope='world',leaderNext=null,historyNext=null,summary=null;
 let resumeTimer=null,bootEpoch=0,autoPolls=0;
 const maxAutoPolls=30;
 const preferences=readPreferences();
-function readPreferences(){try{return JSON.parse(localStorage.getItem('jev-preferences')??'{}');}catch{return {};}}
-function savePreferences(){try{localStorage.setItem('jev-preferences',JSON.stringify({difficulty:$('difficulty').value,humanMark:$('human-mark').value,analysis:$('analysis-toggle').checked}));}catch{/* Storage can be unavailable in private contexts. */}}
+// True only while this browser has never reached the game service, so no saved match can be waiting there. The page writes
+// its preferences on every load, so earlier visitors are known by them; storage that cannot be read counts as unknown: false.
+let firstVisit=preferences.neverConnected===true;
+function readPreferences(){try{return JSON.parse(localStorage.getItem('jev-preferences')??'{"neverConnected":true}')??{};}catch{return {};}}
+function savePreferences(){try{localStorage.setItem('jev-preferences',JSON.stringify({difficulty:$('difficulty').value,humanMark:$('human-mark').value,analysis:$('analysis-toggle').checked,...(firstVisit?{neverConnected:true}:{})}));}catch{/* Storage can be unavailable in private contexts. */}}
 function element(tag,text=null,className=null){const node=document.createElement(tag);if(text!==null)node.textContent=text;if(className)node.className=className;return node;}
 function notice(message){$('notice').textContent=message;$('notice').hidden=!message;}
 // A boot failure is shown as a suffix on any session/context notice from the current load. Retry retires only that
@@ -106,12 +109,13 @@ function renderGame(){
   const toMove=active&&replayPly===null?(match.status==='human_turn'?'human':'jev'):null;
   $('human-symbol').parentElement.classList.toggle('is-turn',toMove==='human');
   $('jev-symbol').parentElement.classList.toggle('is-turn',toMove==='jev');
-  $('eligibility').textContent=match?.local?'Browser-only practice. Not included in server analytics or rankings.':match?.rankedStarted&&!match.eligible?'Excluded from ranked results: a fallback or verification issue occurred.':match?.eligible?'Official match · quitting a human turn does not erase the result.':me?.user?'Casual match · enable Ranked before starting for leaderboard eligibility.':'Guest matches are unranked.';
+  $('eligibility').textContent=match?.local?'Browser-only practice. Not included in server analytics or rankings.':match?.rankedStarted&&!match.eligible?'Excluded from ranked results: a fallback or verification issue occurred.':match?.eligible?'Official match · quitting a human turn does not erase the result.':me?.user?'Casual match · tick Ranked, then start a new game, for leaderboard eligibility.':'Guest matches are unranked.';
   $('difficulty').disabled=Boolean(active);$('human-mark').disabled=Boolean(active);
-  $('ranked').disabled=Boolean(active)||!me?.user||!me?.jevConfigured;
+  // Every match opens casual, so Ranked can be ticked during one: it applies to the next game, never to this one.
+  $('ranked').disabled=Boolean(active&&match.rankedStarted)||!me?.user||!me?.jevConfigured;
   document.body.classList.toggle('busy',busy||boot.state==='loading');
   $('new-game').disabled=busy||boot.state!=='ready'||Boolean(active&&match.status==='jev_pending');
-  $('boot-actions').hidden=boot.state!=='error';$('boot-retry').disabled=boot.state==='loading'||busy;$('boot-local').hidden=Boolean(match);
+  $('boot-actions').hidden=boot.state!=='error'&&!match?.local;$('boot-retry').disabled=boot.state==='loading'||busy;$('boot-local').hidden=Boolean(match);
   $('new-game').textContent=active?'New game':match?'Play again ↗':'Start game ↗';
   $('resign').hidden=!active;$('resign').disabled=busy||match?.status==='jev_pending';
   $('reconnect').hidden=!active||Boolean(match?.local);
@@ -205,14 +209,15 @@ async function resume(manual=true){
 /* Boot: the board is playable as soon as the page is, with no click -- but only after the player's prior
    match is resolved. A live match is restored (never a second one beside it), an expired one is resumed
    first, and only an absent or ended one is replaced by a new match. A connection or server failure at any
-   step leaves the page in a visible error state with Retry; it never starts a local game on its own and
-   never replaces the match already on screen. Ranked follows the checkbox rule (signed in AND hosted Jev),
-   so auto-start cannot rank a game the player could not have ranked by hand. */
+   step leaves the page in a visible error state with Retry and never replaces the match already on screen.
+   One case starts a local game by itself, labelled as not Jev: a first visit whose session could not be loaded
+   at all, where no saved match can exist. Auto-start is always casual: a ranked match left alone for fifteen
+   minutes is a recorded loss, so only the player's own New game may start one. */
 function setBoot(state,stage=null){boot={state,stage};renderGame();}
 function describeBootError(error){const text=!error?.status?'The game service did not respond':error.status>=500?'The game service had a problem':humanMessage(error);return text.replace(/\.?$/,'.');}
 const bootStageText={connect:'Could not reach the game service.',load:'Could not load your saved game.',resume:'Could not refresh your saved game.',create:'Could not start a new game.'};
 async function loadSession(){
-  me=await api('/api/me');backend=true;$('identity-name').textContent=me.user?.displayName??'Guest';$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;
+  me=await api('/api/me');backend=true;firstVisit=false;savePreferences();$('identity-name').textContent=me.user?.displayName??'Guest';$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;
   $('service-status').textContent=me.jevConfigured?'Hosted Jev available':'Local fallback · no Jev key';$('service-dot').classList.remove('is-off');$('service-dot').classList.add('is-live');
   if(!me.discordConfigured){$('login').hidden=true;sessionNote('Local-ready build. Add server-side Jev and Discord credentials to enable hosted inference and authentication.');}
   if(me.pendingLaunch){try{me.context=(await api('/api/context/redeem',{method:'POST'})).context;sessionNote('Discord channel context verified. Ranked results can be attributed to this community.');}catch(e){sessionNote(humanMessage(e));}}
@@ -223,9 +228,10 @@ const runBoot=singleFlight(()=>withBootLock(async()=>{
   try{await loadSession();}
   catch(error){
     backend=false;$('service-status').textContent='Game service unreachable';$('service-dot').classList.remove('is-live');$('service-dot').classList.add('is-off');
+    if(match?.local||(firstVisit&&!bearer)){if(!match)await startLocal();else localNote();setBoot('ready');return;}
     errorNote(`${bootStageText.connect} ${describeBootError(error)} Retry, or practice locally without Jev.`);setBoot('error','connect');return;
   }
-  const request={get current(){if(!createRequest.peek())$('ranked').checked=Boolean(me?.user&&me?.jevConfigured);return createRequest.current;},clear:()=>createRequest.clear()};
+  const request={get current(){if(!createRequest.peek())$('ranked').checked=false;return createRequest.current;},clear:()=>createRequest.clear()};
   const result=await resolveInitialMatch({me,api,request});
   if(result.status==='error'){
     if(result.match)await acceptMatch(result.match,{auto:false});
@@ -234,9 +240,10 @@ const runBoot=singleFlight(()=>withBootLock(async()=>{
   await acceptMatch(result.match);setBoot('ready');
   loadLeaderboard();
 }));
+function localNote(){errorNote('The game service is not responding. This is practice against a perfect-play opponent in your browser, not Jev: unranked and not recorded. Retry to play Jev.');}
 async function startLocal(){
   const at=Date.now();match={local:true,id:newId(),schemaVersion:1,status:'human_turn',revision:0,board:Array(9).fill('.'),humanMark:$('human-mark').value,config:{difficulty:$('difficulty').value,modelId:null},configHash:'local-untrusted',actions:[],events:[],eligible:false,rankedStarted:false,startedAt:at};
-  notice('The backend is unreachable. Playing a local perfect-play opponent, not Jev.');
+  localNote();
   await localOpponent();renderPostgame();
 }
 function localMove(cell,actor){

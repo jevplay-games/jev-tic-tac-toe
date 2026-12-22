@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHash": "7ccceef4aba8a1d8e421a54f99dbe3e97689a9b8df95925cbf0c07915d8a398d",
+  "sourceHash": "e87f84b8b14eb9599fc8b5cb2e2b6e51b4c75ba10e00c8d68cdbbbffa86e9c88",
   "files": [
     {
       "path": "local/database.js",
@@ -29,13 +29,13 @@
     },
     {
       "path": "public/activity.js",
-      "sha256": "bf03c65a5cc0a3ed3304e867c294775a41285470a09b8d4d6101ef7c31bd3d45",
-      "bytes": 768
+      "sha256": "9b145d5714e6708886b4f1eb8e24d96e21eb772652bab01085b88444037aa1e0",
+      "bytes": 1181
     },
     {
       "path": "public/app.js",
-      "sha256": "2c1e9756075babd8e220f826754bba29bd6aa9568f56b88873681f20c3b6feb7",
-      "bytes": 35437
+      "sha256": "11f72d30bd45c01388c779006887c3d4bbf617b5fd1ab1dc79b7b841ca9812b3",
+      "bytes": 36319
     },
     {
       "path": "public/art/o.svg",
