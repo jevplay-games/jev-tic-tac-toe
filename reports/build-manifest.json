@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHash": "e87f84b8b14eb9599fc8b5cb2e2b6e51b4c75ba10e00c8d68cdbbbffa86e9c88",
+  "sourceHash": "1e11c47e168297ddfbe0d8f6bb7fd2f7384ced4da180460aa326b5a1f37a10ee",
   "files": [
     {
       "path": "local/database.js",
@@ -164,8 +164,8 @@
     },
     {
       "path": "server/auth.js",
-      "sha256": "f1b9ddce58a65ff61a0186d0c15ac64012d3850bb5855f3c516f6a1a9a0c2bbb",
-      "bytes": 8966
+      "sha256": "28a425ad7536d0e7c13b923354fcdc5f8fbc16fcc447a8e561b630a42cf8c79e",
+      "bytes": 9468
     },
     {
       "path": "server/discord.js",
@@ -194,8 +194,8 @@
     },
     {
       "path": "server/store.js",
-      "sha256": "8f40e50bec43da57fb6f62ee6090f811c64a82cdef37e9b240c7e79206b9f98d",
-      "bytes": 2791
+      "sha256": "c714d807d12900a674e39037d447b376385d2d2070e51fb65edd37043d7673ef",
+      "bytes": 3077
     },
     {
       "path": "server/util.js",
