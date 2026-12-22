@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHash": "7eda1255663ca2ea7c67a3581f721067ead033828eb79e6b9d63071b33a18a23",
+  "sourceHash": "7ccceef4aba8a1d8e421a54f99dbe3e97689a9b8df95925cbf0c07915d8a398d",
   "files": [
     {
       "path": "local/database.js",
@@ -64,13 +64,13 @@
     },
     {
       "path": "public/brand/brand.css",
-      "sha256": "55744adbcefb36c65f35cad77994ab0c3436ec5de524fd9a57cfb3b7194e38e7",
-      "bytes": 24879
+      "sha256": "9353a5912be8e753174d49f9153d1643127ab76e049ff6a0de5f2f8925056cae",
+      "bytes": 27517
     },
     {
       "path": "public/brand/brand.js",
-      "sha256": "34a9382ddc340f1e67ac26b42c6949eff5bd4df3f41562524986a4ad273b80ae",
-      "bytes": 3484
+      "sha256": "2b6ce07eff06330b48d4fda0d7e9397c7fac2b3efbdabb6429fe3fa62fe6951b",
+      "bytes": 6139
     },
     {
       "path": "public/brand/favicon-32.png",
@@ -119,8 +119,8 @@
     },
     {
       "path": "public/game.css",
-      "sha256": "7ca71f41d2bb71db1b5ff0a559f6fc1ddc8a91e749e9b7af1c2bc5fbc867b0cf",
-      "bytes": 24581
+      "sha256": "f677a0af8cb726b0e671cb55ffd4cb09e90bff5c95bce08f62c4fc491c7ea36c",
+      "bytes": 24625
     },
     {
       "path": "public/game/analytics.js",

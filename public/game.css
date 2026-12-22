@@ -8,8 +8,8 @@
    defines darker series colours here. Fills and swatches only; text stays ink. */
 :root{--x:var(--magenta);--o:var(--magenta);--cell-line:var(--ink);--chart-jev:#7A4E0B;--chart-human:#155A80}
 body{font-size:var(--fs-sm);line-height:1.6}
-/* The header is sticky: anything scrolled into view (Records > Open, the skip link, keyboard focus) lands below it. */
-html{scroll-padding-top:calc(var(--header-h) + var(--sa-t) + var(--s3))}
+/* The header is sticky: brand.css and brand.js keep anything scrolled into view (Records > Open, the skip link, keyboard
+   focus) below it. Do not add html{scroll-padding-top}: it makes the page jump when focus lands in the header. */
 button,.button{cursor:pointer;text-decoration:none;border:1px solid var(--ink);border-radius:var(--radius-sm);padding:var(--s2) var(--s4);min-height:var(--tap);color:var(--text);background:var(--raised);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);white-space:nowrap}
 button:disabled,select:disabled{cursor:not-allowed;opacity:.48}
 @media(hover:hover){button:not(:disabled):hover,.button:hover{background:var(--surface)}.primary:not(:disabled):hover{background:var(--accent)}}
