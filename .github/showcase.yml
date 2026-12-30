@@ -1,0 +1,3 @@
+chips:
+  key: ["Discord Activity"]
+  attrs: ["Node 22.16+", "Cloudflare D1"]
