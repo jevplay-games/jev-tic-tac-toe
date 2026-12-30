@@ -1,0 +1,75 @@
+{
+ "config_sha256": "49c38d02734507c6293afc1c3f4fec704969d03c9bd1df4b1661dd924e1b857a",
+ "fingerprint": "69ce8c0a9672e90fb5dda4d53612c855218dff117f79efbfeaee4d0cd02a2940",
+ "inputs": {
+  "description": "Tic-Tac-Typed: play tic-tac-toe against Jev with an authoritative backend, verified leaderboards and exhaustive rules-space analytics.",
+  "icon_sha256": null,
+  "language": "JavaScript",
+  "license": "MIT",
+  "override_sha256": "6ca2c32d852f971826ba5cdf995cf3dc08ba097bbf70e8102d21677b0590e0af",
+  "owner": "jevplay-games",
+  "repo": "jev-tic-tac-toe",
+  "topics": [
+   "browser-game",
+   "cloudflare-workers",
+   "javascript",
+   "jev",
+   "tic-tac-toe",
+   "typesafe"
+  ],
+  "type": "game",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 75959,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      175.2,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "Discord Activity"
+    },
+    {
+     "box": [
+      707.2,
+      243.0,
+      139.8,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Node 22.16+"
+    },
+    {
+     "box": [
+      859.0,
+      243.0,
+      151.9,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Cloudflare D1"
+    }
+   ],
+   "fingerprint": "69ce8c0a9672e90fb5dda4d53612c855218dff117f79efbfeaee4d0cd02a2940",
+   "icon_source": "family-wordmark",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1380948551,
+   "scale": 2,
+   "sha256": "1df50508edbe44844ed00fc9549e95b2c543194c3427141f78cd218b02ad9800"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
