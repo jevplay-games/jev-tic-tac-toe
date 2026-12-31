@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHash": "7eda1255663ca2ea7c67a3581f721067ead033828eb79e6b9d63071b33a18a23",
+  "sourceHash": "0153b23c3b120d782cb16447dbf7ecd753a3512bd65d9a4ef1e1e15471ae0013",
   "files": [
     {
       "path": "local/database.js",
@@ -29,13 +29,13 @@
     },
     {
       "path": "public/activity.js",
-      "sha256": "bf03c65a5cc0a3ed3304e867c294775a41285470a09b8d4d6101ef7c31bd3d45",
-      "bytes": 768
+      "sha256": "9b145d5714e6708886b4f1eb8e24d96e21eb772652bab01085b88444037aa1e0",
+      "bytes": 1181
     },
     {
       "path": "public/app.js",
-      "sha256": "2c1e9756075babd8e220f826754bba29bd6aa9568f56b88873681f20c3b6feb7",
-      "bytes": 35437
+      "sha256": "1e983881c690a4a25ca85100f76b95d407843eea8d5d6e1234aeaa4f18589f59",
+      "bytes": 33280
     },
     {
       "path": "public/art/o.svg",
@@ -64,13 +64,13 @@
     },
     {
       "path": "public/brand/brand.css",
-      "sha256": "55744adbcefb36c65f35cad77994ab0c3436ec5de524fd9a57cfb3b7194e38e7",
-      "bytes": 24879
+      "sha256": "9353a5912be8e753174d49f9153d1643127ab76e049ff6a0de5f2f8925056cae",
+      "bytes": 27517
     },
     {
       "path": "public/brand/brand.js",
-      "sha256": "34a9382ddc340f1e67ac26b42c6949eff5bd4df3f41562524986a4ad273b80ae",
-      "bytes": 3484
+      "sha256": "2b6ce07eff06330b48d4fda0d7e9397c7fac2b3efbdabb6429fe3fa62fe6951b",
+      "bytes": 6139
     },
     {
       "path": "public/brand/favicon-32.png",
@@ -119,8 +119,8 @@
     },
     {
       "path": "public/game.css",
-      "sha256": "7ca71f41d2bb71db1b5ff0a559f6fc1ddc8a91e749e9b7af1c2bc5fbc867b0cf",
-      "bytes": 24581
+      "sha256": "d1707e3f59f5d9644698eb04f63c0228e28caaabdf3d2bbd46b485f75578204e",
+      "bytes": 28473
     },
     {
       "path": "public/game/analytics.js",
@@ -131,6 +131,11 @@
       "path": "public/game/boot.js",
       "sha256": "d1846fca92dc7c80f28c047aa35649e96d5e88f9d1363579614e24685f9962c7",
       "bytes": 3290
+    },
+    {
+      "path": "public/game/jevlog.js",
+      "sha256": "21b86674eea8527428ff2742197faa86d84b46dc576e69bdb861f3ab27698cd8",
+      "bytes": 14749
     },
     {
       "path": "public/game/oracle.js",
@@ -149,8 +154,18 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "52eee494ef8eb44e7bef68dd33fdb21ead2efccfe033f274ecbe12d9601bae10",
-      "bytes": 16370
+      "sha256": "cc2b816d32902cad78a678ba572098a5c7a9675fdc86622a1c9a2076220bf5de",
+      "bytes": 25169
+    },
+    {
+      "path": "public/report-game.js",
+      "sha256": "637a6b24e851a3fb22640cac8b6c2f5f659c56d080ebb5bdd1df3f9ace8124d1",
+      "bytes": 1818
+    },
+    {
+      "path": "public/reports.js",
+      "sha256": "ac23a03b0d3af38da35d3918e37b46c5ef604d8bc01d2337170a07a4b701eef5",
+      "bytes": 34037
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -164,8 +179,8 @@
     },
     {
       "path": "server/auth.js",
-      "sha256": "f1b9ddce58a65ff61a0186d0c15ac64012d3850bb5855f3c516f6a1a9a0c2bbb",
-      "bytes": 8966
+      "sha256": "28a425ad7536d0e7c13b923354fcdc5f8fbc16fcc447a8e561b630a42cf8c79e",
+      "bytes": 9468
     },
     {
       "path": "server/discord.js",
@@ -184,18 +199,18 @@
     },
     {
       "path": "server/operations.js",
-      "sha256": "9ba9d71570e75aef0b6d44c643e35c7e6359ca452ccb05ca40ab15929c3203ba",
-      "bytes": 2141
+      "sha256": "8b09663226fde1b45f53134571f3153bd98918a06bf02f3af4c4d37ab46cb95d",
+      "bytes": 2214
     },
     {
       "path": "server/reporting.js",
-      "sha256": "6a4f4d39f75a459b59e0ff6b1782b862afa8794bb2bf9ca88d670f9c8a7fa537",
-      "bytes": 5393
+      "sha256": "60462dc329b66a34eee1fb98682a5caf4b3c8227e43c11c5d0fd40bd8193a852",
+      "bytes": 18051
     },
     {
       "path": "server/store.js",
-      "sha256": "8f40e50bec43da57fb6f62ee6090f811c64a82cdef37e9b240c7e79206b9f98d",
-      "bytes": 2791
+      "sha256": "c714d807d12900a674e39037d447b376385d2d2070e51fb65edd37043d7673ef",
+      "bytes": 3077
     },
     {
       "path": "server/util.js",
@@ -204,8 +219,8 @@
     },
     {
       "path": "server/worker.js",
-      "sha256": "29fe1680d262e595aa5fce16f44050957e8bccdc32ab57fbd524ca9323d4963d",
-      "bytes": 6369
+      "sha256": "c8f4704091cb382a4a45122cff18371ad5fde2db645e9d6d88c821414342589e",
+      "bytes": 6717
     }
   ]
 }

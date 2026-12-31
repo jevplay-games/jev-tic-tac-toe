@@ -2,7 +2,7 @@ import {all,run} from './store.js';
 import {assert,safeEqual,sha256} from './util.js';
 export function normalizedRoute(path){
   if(/^\/api\/matches\/[a-f0-9-]{36}(\/actions|\/resume)?$/.test(path))return path.replace(/[a-f0-9-]{36}/,':id');
-  if(['/api/me','/api/matches','/api/history','/api/analytics','/api/leaderboard','/api/logout','/api/context/redeem','/api/discord/interactions','/api/auth/discord','/api/auth/discord/callback','/api/admin/operations'].includes(path))return path;
+  if(['/api/me','/api/matches','/api/history','/api/analytics','/api/leaderboard','/api/reports/matches','/api/reports/decisions','/api/reports/community','/api/logout','/api/context/redeem','/api/discord/interactions','/api/auth/discord','/api/auth/discord/callback','/api/admin/operations'].includes(path))return path;
   return '/api/unknown';
 }
 export async function recordOperation(env,{path,method,status,code,durationMs}){

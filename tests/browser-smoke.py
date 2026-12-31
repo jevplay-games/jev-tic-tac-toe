@@ -110,8 +110,10 @@ with sync_playwright() as p:
     assert exported['audit']['ok'] is True
     assert len(exported['events']) > 0
     checks.append('Full request/response/event JSON export downloads')
-    page.locator('[data-view=analytics]').click()
-    page.wait_for_function("document.querySelectorAll('#metric-grid .metric').length === 6")
+    assert page.locator('#board').is_visible()
+    page.locator('[data-view=reports]:visible').first.click()
+    assert not page.locator('#board').is_visible()
+    page.wait_for_function("document.querySelectorAll('#record-summary .metric').length === 5")
     assert page.locator('#source-table').inner_text().find('Fallback') >= 0
     assert page.locator('#heatmap .heat-cell').count() == 9
     assert '5,478' in page.locator('#audit-reference').inner_text()
@@ -123,10 +125,14 @@ with sync_playwright() as p:
     info.value.save_as(str(all_path))
     assert len(json.loads(all_path.read_text())['matches']) >= 1
     checks.append('Paginated all-match export downloads')
-    page.locator('[data-view=records]').click()
-    page.wait_for_function("document.querySelectorAll('#history-table tr').length > 0")
+    page.locator('#tab-matches').click()
+    page.wait_for_function("document.querySelectorAll('#matches-table tr').length > 0")
+    page.locator('#matches-table button').first.click()
+    page.wait_for_function("document.querySelectorAll('#log-turns li').length >= 5")
+    assert 'did not decide' in page.locator('#log-detail').inner_text()
     checks.append('Private match history displays completed records')
-    page.locator('[data-view=play]').click()
+    page.locator('[data-view=play]:visible').first.click()
+    assert page.locator('#board').is_visible()
     page.locator('#analysis-toggle').uncheck()
     assert not page.locator('#evidence-panel').is_visible()
     page.locator('#analysis-toggle').check()
