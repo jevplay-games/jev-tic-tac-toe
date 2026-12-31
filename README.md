@@ -70,6 +70,8 @@ The tests mock TypeSafe and Discord. The packaged exhaustive audit measures the 
 
 **[Play Tic-Tac-Typed](https://jevplay.games)**. It is also available inside Discord. See [Discord Activity setup](docs/ACTIVITY.md) and [deployment instructions](docs/DEPLOYMENT.md) for application configuration, the callback URL, `/play tic-tac-typed`, and Cloudflare deployment. The legacy `/play tic-tac-toe` command is still accepted for one release after the rename. Credentials are set in configuration, not in the game logic.
 
+The evidence described below is readable in the **Reports** view, beside Play: your record, community results, a match and decision explorer, a turn-by-turn Jev log, and a Jagged evidence file for a decision you think was poor. See [Reports](docs/REPORTS.md).
+
 Ranked matches require a signed-in account and an actually configured Jev service. Guest matches are never converted retroactively into ranked games. A server-side fallback or recovery audit gap permanently removes a match from official rankings. Discord sign-in requires your own Discord application. Without credentials, the labeled fallback remains available.
 
 The Discord launch flow uses `identify` only for sign-in and `applications.commands` for guild installation. A signed interaction issues a five-minute, single-use, user-bound launch code. The code grants fifteen minutes of verified guild/channel context. No persistent Gateway process or runtime bot token is required by this implementation. The launch proves participation at launch, not ongoing guild membership. Community leaderboard access needs a currently valid grant.
@@ -91,7 +93,7 @@ Each accepted move records its legal alternatives, exact before/after value, opt
 
 A per-match SHA-256-linked event sequence connects the manifest, prepared requests, results, accepted actions, completion, and verification. Exports can be replayed and checked without contacting Jev or Discord. Hash links are not signatures: anyone who can rewrite an export can recalculate the chain. A trusted head hash or original export is needed for tamper comparison. Only private server match records, not imported files, establish leaderboard eligibility.
 
-The dashboard uses at most the latest **500 closed matches**, reports truncation, and separates observation sources. “Export all my matches” follows history pagination without a 500-match cap. Browser-only practice is labeled untrusted and excluded from server account analytics. The [analytics dictionary](docs/ANALYTICS.md) documents metrics, denominators, limits, and export formats. [Verified release results](docs/VERIFIED-RESULTS.md) include the offline baselines.
+The dashboard uses at most the latest **500 closed matches**, reports truncation, and separates observation sources. “Export all my matches” follows history pagination without a 500-match cap. Browser-only practice is labeled untrusted and excluded from server account analytics. The [analytics dictionary](docs/ANALYTICS.md) documents metrics, denominators, limits, and export formats. [Google Analytics](docs/GOOGLE-ANALYTICS.md) lists what the live site sends to Google. [Verified release results](docs/VERIFIED-RESULTS.md) include the offline baselines.
 
 The exhaustive audit reports these rules-space counts:
 

@@ -1,0 +1,468 @@
+{
+  "schema": "jevplay.jagged/1",
+  "label": "Jagged",
+  "subject": "SAMPLE DATA from a scripted fixture, not a real Jev decision",
+  "createdOn": "2026-12-22",
+  "sample": true,
+  "game": {
+    "id": "tic-tac-typed",
+    "title": "Tic-Tac-Typed",
+    "rules": "Three in a row on a 3x3 board. X moves first. Cells 0 to 8 run left to right, top to bottom.",
+    "rulesVersion": "ttt/1"
+  },
+  "build": {
+    "modelRequested": "jev-1.13.0",
+    "modelReported": "jev-1.13.0",
+    "profile": "normal",
+    "policyVersion": "policy/1",
+    "sourceRevision": "1e11c47e168297ddfbe0d8f6bb7fd2f7384ced4da180460aa326b5a1f37a10ee",
+    "configHash": "a48106db0cceb2ae0cb979d23f31531815282b30851cd305a710ce4e0bd7d962"
+  },
+  "position": {
+    "turn": 2,
+    "jevMark": "O",
+    "opponentMark": "X",
+    "board": "....X....",
+    "rows": [
+      "...",
+      ".X.",
+      "..."
+    ],
+    "movesSoFar": [
+      {
+        "turn": 1,
+        "mark": "X",
+        "cell": 4,
+        "coordinate": "B2"
+      }
+    ]
+  },
+  "legalCandidates": [
+    {
+      "order": 1,
+      "cell": 0,
+      "coordinate": "A1",
+      "exactResultForJev": "draw"
+    },
+    {
+      "order": 2,
+      "cell": 2,
+      "coordinate": "C1",
+      "exactResultForJev": "draw"
+    },
+    {
+      "order": 3,
+      "cell": 6,
+      "coordinate": "A3",
+      "exactResultForJev": "draw"
+    },
+    {
+      "order": 4,
+      "cell": 8,
+      "coordinate": "C3",
+      "exactResultForJev": "draw"
+    },
+    {
+      "order": 5,
+      "cell": 1,
+      "coordinate": "B1",
+      "exactResultForJev": "loss"
+    },
+    {
+      "order": 6,
+      "cell": 3,
+      "coordinate": "A2",
+      "exactResultForJev": "loss"
+    },
+    {
+      "order": 7,
+      "cell": 5,
+      "coordinate": "C2",
+      "exactResultForJev": "loss"
+    },
+    {
+      "order": 8,
+      "cell": 7,
+      "coordinate": "B3",
+      "exactResultForJev": "loss"
+    }
+  ],
+  "request": {
+    "inputHash": "2484cb88cb21745c5b5083ee567c7838d8be86e2e0ae3fa725383eaf890eba4f",
+    "state": {
+      "game": "tic-tac-toe",
+      "rulesVersion": "ttt/1",
+      "board": [
+        ".",
+        ".",
+        ".",
+        ".",
+        "X",
+        ".",
+        ".",
+        ".",
+        "."
+      ],
+      "jevMark": "O",
+      "humanMark": "X",
+      "toMove": "O",
+      "candidates": [
+        {
+          "actionId": "cell_0",
+          "cell": 0,
+          "coordinate": "A1",
+          "boardAfter": [
+            "O",
+            ".",
+            ".",
+            ".",
+            "X",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": true
+          }
+        },
+        {
+          "actionId": "cell_2",
+          "cell": 2,
+          "coordinate": "C1",
+          "boardAfter": [
+            ".",
+            ".",
+            "O",
+            ".",
+            "X",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": true
+          }
+        },
+        {
+          "actionId": "cell_6",
+          "cell": 6,
+          "coordinate": "A3",
+          "boardAfter": [
+            ".",
+            ".",
+            ".",
+            ".",
+            "X",
+            ".",
+            "O",
+            ".",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": true
+          }
+        },
+        {
+          "actionId": "cell_8",
+          "cell": 8,
+          "coordinate": "C3",
+          "boardAfter": [
+            ".",
+            ".",
+            ".",
+            ".",
+            "X",
+            ".",
+            ".",
+            ".",
+            "O"
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": true
+          }
+        },
+        {
+          "actionId": "cell_1",
+          "cell": 1,
+          "coordinate": "B1",
+          "boardAfter": [
+            ".",
+            "O",
+            ".",
+            ".",
+            "X",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": false
+          }
+        },
+        {
+          "actionId": "cell_3",
+          "cell": 3,
+          "coordinate": "A2",
+          "boardAfter": [
+            ".",
+            ".",
+            ".",
+            "O",
+            "X",
+            ".",
+            ".",
+            ".",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": false
+          }
+        },
+        {
+          "actionId": "cell_5",
+          "cell": 5,
+          "coordinate": "C2",
+          "boardAfter": [
+            ".",
+            ".",
+            ".",
+            ".",
+            "X",
+            "O",
+            ".",
+            ".",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": false
+          }
+        },
+        {
+          "actionId": "cell_7",
+          "cell": 7,
+          "coordinate": "B3",
+          "boardAfter": [
+            ".",
+            ".",
+            ".",
+            ".",
+            "X",
+            ".",
+            ".",
+            "O",
+            "."
+          ],
+          "features": {
+            "winsNow": false,
+            "opponentImmediateWinningReplies": 0,
+            "isCenter": false,
+            "isCorner": false
+          }
+        }
+      ]
+    },
+    "questions": {
+      "preference": {
+        "type": "choice",
+        "instructions": "Select the legal placement giving JEV the best eventual result against optimal opposition. Prefer win to draw to loss. X moves first. Three matching marks in a row wins. All candidates are legal.",
+        "criteria": {
+          "cell_0": {
+            "cell": 0,
+            "coordinate": "A1"
+          },
+          "cell_2": {
+            "cell": 2,
+            "coordinate": "C1"
+          },
+          "cell_6": {
+            "cell": 6,
+            "coordinate": "A3"
+          },
+          "cell_8": {
+            "cell": 8,
+            "coordinate": "C3"
+          },
+          "cell_1": {
+            "cell": 1,
+            "coordinate": "B1"
+          },
+          "cell_3": {
+            "cell": 3,
+            "coordinate": "A2"
+          },
+          "cell_5": {
+            "cell": 5,
+            "coordinate": "C2"
+          },
+          "cell_7": {
+            "cell": 7,
+            "coordinate": "B3"
+          }
+        }
+      }
+    }
+  },
+  "answers": {
+    "preference": {
+      "choice": "cell_7",
+      "probabilities": {
+        "cell_0": 0.011428571428571429,
+        "cell_2": 0.011428571428571429,
+        "cell_6": 0.011428571428571429,
+        "cell_8": 0.011428571428571429,
+        "cell_1": 0.011428571428571429,
+        "cell_3": 0.011428571428571429,
+        "cell_5": 0.011428571428571429,
+        "cell_7": 0.92
+      },
+      "confidence": 0.92
+    }
+  },
+  "decision": {
+    "source": "jev",
+    "topPreference": {
+      "cell": 7,
+      "coordinate": "B3"
+    },
+    "proposed": {
+      "cell": 7,
+      "coordinate": "B3"
+    },
+    "played": {
+      "cell": 7,
+      "coordinate": "B3"
+    },
+    "overridden": false,
+    "selectionRule": "Jev’s own top choice, unchanged.",
+    "confidence": 0.92
+  },
+  "timing": {
+    "latencyMs": 2.988342999999986,
+    "attempts": [
+      {
+        "attempt": 1,
+        "httpStatus": 200,
+        "latencyMs": 1.532211000000018,
+        "result": "valid"
+      }
+    ]
+  },
+  "usage": {
+    "inputTokens": 100,
+    "outputTokens": 20
+  },
+  "evaluation": {
+    "method": "exact minimax, computed after the move and never shown to Jev",
+    "before": "draw",
+    "after": "loss",
+    "optimal": false,
+    "optimalMoves": [
+      {
+        "cell": 0,
+        "coordinate": "A1"
+      },
+      {
+        "cell": 2,
+        "coordinate": "C1"
+      },
+      {
+        "cell": 6,
+        "coordinate": "A3"
+      },
+      {
+        "cell": 8,
+        "coordinate": "C3"
+      }
+    ],
+    "regret": 1,
+    "errorType": "draw_to_loss",
+    "missedImmediateWin": false,
+    "missedNecessaryBlock": false
+  },
+  "outcome": {
+    "matchStatus": "complete",
+    "jevResult": "loss",
+    "ending": "board",
+    "totalTurns": 7,
+    "continuation": [
+      {
+        "turn": 2,
+        "mark": "O",
+        "cell": 7,
+        "coordinate": "B3",
+        "by": "jev"
+      },
+      {
+        "turn": 3,
+        "mark": "X",
+        "cell": 0,
+        "coordinate": "A1",
+        "by": "human"
+      },
+      {
+        "turn": 4,
+        "mark": "O",
+        "cell": 5,
+        "coordinate": "C2",
+        "by": "jev"
+      },
+      {
+        "turn": 5,
+        "mark": "X",
+        "cell": 2,
+        "coordinate": "C1",
+        "by": "human"
+      },
+      {
+        "turn": 6,
+        "mark": "O",
+        "cell": 3,
+        "coordinate": "A2",
+        "by": "jev"
+      },
+      {
+        "turn": 7,
+        "mark": "X",
+        "cell": 6,
+        "coordinate": "A3",
+        "by": "human"
+      }
+    ],
+    "recordVerified": true
+  },
+  "player": {
+    "expected": {
+      "cell": 0,
+      "coordinate": "A1",
+      "exactResultForJev": "draw"
+    },
+    "reason": "An edge reply to a center opening loses. A corner holds the draw."
+  },
+  "missing": [
+    "reasoning: Jev returns choices and probabilities only"
+  ]
+}

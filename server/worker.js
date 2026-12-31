@@ -5,7 +5,7 @@ import {interaction,redeemContext} from './discord.js';
 import {activityConfig,createActivitySession} from './activity.js';
 import {all,quota} from './store.js';
 import {createMatch,ownedMatch,publicMatch,act,driveJev,expireMatch,maintenance,configuration} from './matches.js';
-import {analytics,history,leaderboard} from './reporting.js';
+import {analytics,history,leaderboard,community,reportMatches,reportDecisions} from './reporting.js';
 
 export const SECURITY_HEADERS={
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
@@ -14,6 +14,10 @@ export const SECURITY_HEADERS={
 };
 // Discord shows an Activity inside its own iframe. Only a page loaded with Discord's frame_id may be framed, and only by Discord.
 export const ACTIVITY_FRAME_ANCESTORS='frame-ancestors https://discord.com https://ptb.discord.com https://canary.discord.com';
+// Google Tag Manager and Analytics (public/site-tags.js), for pages outside Discord only. See docs/GOOGLE-ANALYTICS.md.
+const GOOGLE_HOSTS='https://www.googletagmanager.com https://*.google-analytics.com';
+export const PAGE_POLICY=SECURITY_HEADERS['Content-Security-Policy'].replace("script-src 'self'","$& https://www.googletagmanager.com")
+  .replace("img-src 'self' data:",`$& ${GOOGLE_HOSTS}`).replace("connect-src 'self'",`$& ${GOOGLE_HOSTS}`);
 export async function handle(request,env) {
   const requestId=crypto.randomUUID(),url=new URL(request.url),started=performance.now();let response,errorCode='ok';
   try{
@@ -29,6 +33,7 @@ export async function handle(request,env) {
   if(url.pathname.startsWith('/api/')&&env.DB){try{await recordOperation(env,{path:url.pathname,method:request.method,status:response.status,code:errorCode,durationMs:performance.now()-started});}catch{console.error(JSON.stringify({type:'metrics_write_failed',requestId}));}}
   const headers=new Headers(response.headers);for(const [k,v] of Object.entries(SECURITY_HEADERS))headers.set(k,v);
   if(!url.pathname.startsWith('/api/')&&url.searchParams.has('frame_id')){headers.delete('X-Frame-Options');headers.set('Content-Security-Policy',SECURITY_HEADERS['Content-Security-Policy'].replace("frame-ancestors 'none'",ACTIVITY_FRAME_ANCESTORS));}
+  else if(!url.pathname.startsWith('/api/'))headers.set('Content-Security-Policy',PAGE_POLICY);
   headers.set('X-Request-Id',requestId);
   if(!isLocal(env))headers.set('Strict-Transport-Security','max-age=31536000');
   return new Response(response.body,{status:response.status,headers});
@@ -59,6 +64,9 @@ async function api(request,env,url) {
   if(path==='/api/history'&&method==='GET')return json(await history(env,session,url));
   if(path==='/api/analytics'&&method==='GET')return json(await analytics(env,session,url));
   if(path==='/api/leaderboard'&&method==='GET')return json(await leaderboard(env,session,url));
+  if(path==='/api/reports/matches'&&method==='GET')return json(await reportMatches(env,session,url));
+  if(path==='/api/reports/decisions'&&method==='GET')return json(await reportDecisions(env,session,url));
+  if(path==='/api/reports/community'&&method==='GET')return json(await community(env,session,url));
   const match=path.match(/^\/api\/matches\/([a-f0-9-]{36})(?:\/(actions|resume))?$/);
   if(match){
     if(!match[2]&&method==='GET')return json(publicMatch(await ownedMatch(env,session,match[1])));

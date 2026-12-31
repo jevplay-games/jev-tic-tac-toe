@@ -180,15 +180,13 @@ def boot_flows(browser, label, token):
     ready(page)
     check(f'{label}: and that one is stable across reload', me(page)['activeMatchId'] == second)
 
-    # Explicit local practice when the service is down and nothing is on screen.
+    # A first visit (empty browser storage) while the service is down opens a labelled practice board with Retry beside it.
     fresh = new_context(browser, token)
     local = fresh.new_page()
     local.route('**/api/me', lambda route: route.abort())
     local.goto(ORIGIN)
-    local.locator('#boot-local').wait_for(state='visible', timeout=15000)
-    local.locator('#boot-local').click()
     local.locator('#mode-badge', has_text='LOCAL PRACTICE').wait_for(timeout=15000)
-    check(f'{label}: explicit local practice is labeled local', True)
+    check(f'{label}: first-visit practice says it is not Jev and offers Retry', 'not Jev' in local.locator('#notice').inner_text() and local.locator('#boot-retry').is_visible() and local.locator('#boot-local').is_hidden())
     fresh.close()
     context.close()
 
