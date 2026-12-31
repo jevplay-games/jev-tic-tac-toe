@@ -93,7 +93,7 @@ Each accepted move records its legal alternatives, exact before/after value, opt
 
 A per-match SHA-256-linked event sequence connects the manifest, prepared requests, results, accepted actions, completion, and verification. Exports can be replayed and checked without contacting Jev or Discord. Hash links are not signatures: anyone who can rewrite an export can recalculate the chain. A trusted head hash or original export is needed for tamper comparison. Only private server match records, not imported files, establish leaderboard eligibility.
 
-The dashboard uses at most the latest **500 closed matches**, reports truncation, and separates observation sources. “Export all my matches” follows history pagination without a 500-match cap. Browser-only practice is labeled untrusted and excluded from server account analytics. The [analytics dictionary](docs/ANALYTICS.md) documents metrics, denominators, limits, and export formats. [Verified release results](docs/VERIFIED-RESULTS.md) include the offline baselines.
+The dashboard uses at most the latest **500 closed matches**, reports truncation, and separates observation sources. “Export all my matches” follows history pagination without a 500-match cap. Browser-only practice is labeled untrusted and excluded from server account analytics. The [analytics dictionary](docs/ANALYTICS.md) documents metrics, denominators, limits, and export formats. [Google Analytics](docs/GOOGLE-ANALYTICS.md) lists what the live site sends to Google. [Verified release results](docs/VERIFIED-RESULTS.md) include the offline baselines.
 
 The exhaustive audit reports these rules-space counts:
 

@@ -2,6 +2,7 @@ import {createInitialState,applyAction,getLegalActions,getOutcome,getPlayerToMov
 import {minimaxAction} from './game/oracle.js';
 import {inspectMove,csv} from './game/analytics.js';
 import {initReports} from './reports.js';
+import {trackMatch,trackReport,trackExport,loginStarted,loginSettled} from './track.js';
 import {resolveInitialMatch,singleFlight,createRequestHolder,withBootLock} from './game/boot.js';
 
 const $=id=>document.getElementById(id);
@@ -78,6 +79,7 @@ function drawBoard(board,wins=[],interactive=false){
   }
 }
 function renderGame(){
+  trackMatch(match,me?.jevConfigured);
   const active=match&&!['complete','void'].includes(match.status),human=match?.humanMark??$('human-mark').value;
   const state=match?{rulesVersion:'ttt/1',board:replayPly!==null?replay(match.actions.slice(0,replayPly)).board:match.board}:createInitialState();
   drawBoard(state.board,getOutcome(state).winningLines,Boolean(active&&match.status==='human_turn'&&!busy&&replayPly===null));
@@ -218,7 +220,7 @@ function setBoot(state,stage=null){boot={state,stage};renderGame();}
 function describeBootError(error){const text=!error?.status?'The game service did not respond':error.status>=500?'The game service had a problem':humanMessage(error);return text.replace(/\.?$/,'.');}
 const bootStageText={connect:'Could not reach the game service.',load:'Could not load your saved game.',resume:'Could not refresh your saved game.',create:'Could not start a new game.'};
 async function loadSession(){
-  me=await api('/api/me');backend=true;firstVisit=false;savePreferences();$('identity-name').textContent=me.user?.displayName??'Guest';$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;
+  me=await api('/api/me');loginSettled(Boolean(me.user));backend=true;firstVisit=false;savePreferences();$('identity-name').textContent=me.user?.displayName??'Guest';$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;
   $('service-status').textContent=me.jevConfigured?'Hosted Jev available':'Local fallback · no Jev key';$('service-dot').classList.remove('is-off');$('service-dot').classList.add('is-live');
   if(!me.discordConfigured){$('login').hidden=true;sessionNote('Local-ready build. Add server-side Jev and Discord credentials to enable hosted inference and authentication.');}
   if(me.pendingLaunch){try{me.context=(await api('/api/context/redeem',{method:'POST'})).context;sessionNote('Discord channel context verified. Ranked results can be attributed to this community.');}catch(e){sessionNote(humanMessage(e));}}
@@ -275,14 +277,15 @@ function renderSources(next){
     renderHeatmap();
 }
 function renderHeatmap(){const counts=summary?.bySource?.[$('heatmap-source').value]?.cellCounts??Array(9).fill(0),max=Math.max(...counts,1);$('heatmap').replaceChildren(...counts.map((n,cell)=>{const box=element('div',null,`heat-cell level${n?Math.max(1,Math.ceil(n/max*4)):0}`);box.append(element('small',coordinate(cell)),element('b',fmt(n)));return box;}));}
-function download(name,data,type='application/json'){const link=element('a');const url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type}));link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(name,data,type='application/json'){const link=element('a');const url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type}));link.href=url;link.download=name;link.click();trackExport(name);setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function movesCsv(m){return csv(m.actions.map(a=>({matchId:m.id,configHash:m.configHash,profile:m.config.difficulty,humanMark:m.humanMark,ply:a.analysis.ply,actor:a.actor,cell:coordinate(a.cell),source:a.decision?.source??'human',board:a.analysis.board,valueBefore:a.analysis.valueBefore,valueAfter:a.analysis.valueAfter,regret:a.analysis.regret,optimal:a.analysis.optimal,missedImmediateWin:a.analysis.missedImmediateWin,missedNecessaryBlock:a.analysis.missedNecessaryBlock,latencyMs:a.decision?.latencyMs??null,serverDwellMs:a.serverDwellMs??null,confidence:a.decision?.response?.answers?.preference?.confidence??null,inputTokens:a.decision?.response?.usage?.input_tokens??null,outputTokens:a.decision?.response?.usage?.output_tokens??null})) );}
 async function exportAll(){
   $('export-all').disabled=true;
   try{const matches=[];let cursor={};do{const page=await api(`/api/history?${new URLSearchParams({...cursor,limit:100})}`);matches.push(...page.matches);cursor=page.next;}while(cursor);download(`tic-tac-typed-matches-${new Date().toISOString().slice(0,10)}.json`,{schemaVersion:1,exportedAt:new Date().toISOString(),scope:'own-account-or-session',matches});notice(`Exported ${matches.length} matches. Community IDs may be present; review before sharing.`);}catch(e){notice(`Export stopped without a partial file: ${humanMessage(e)}`);}finally{$('export-all').disabled=false;}
 }
 /** Play and Reports are two views of one page: switching hides, never rebuilds, so the game is exactly as it was left. */
-function showView(view,record=true){
+function showView(view,record=true,counted=record){
+  if(counted&&view==='reports'&&$('view-reports').hidden)trackReport(reports.current());
   for(const node of document.querySelectorAll('.view'))node.hidden=node.id!==`view-${view}`;
   for(const button of document.querySelectorAll('[data-view]')){const on=button.dataset.view===view;button.classList.toggle('active',on);if(on)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');}
   $('skip-link').setAttribute('href',view==='play'?'#board':'#view-reports');$('skip-link').textContent=view==='play'?'Skip to game':'Skip to reports';
@@ -299,11 +302,12 @@ async function initialize(){
   for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>showView(button.dataset.view));
   reports=initReports({api,state:()=>({me,backend,match}),message:humanMessage,notice,download,movesCsv,csv,sources:renderSources});
   globalThis.addEventListener?.('popstate',()=>showView(location.hash==='#reports'?'reports':'play',false));
-  $('open-log').addEventListener('click',()=>{if(!match)return;const id=match.id;showView('reports');reports.openMatch(id);});
+  $('open-log').addEventListener('click',()=>{if(!match)return;const id=match.id;showView('reports',true,false);reports.openMatch(id);});
   $('show-rules').addEventListener('click',()=>$('rules-dialog').showModal());$('show-privacy').addEventListener('click',()=>$('privacy-dialog').showModal());for(const b of document.querySelectorAll('[data-close-dialog]'))b.addEventListener('click',()=>b.closest('dialog').close());
   $('replay-step').addEventListener('input',()=>{replayPly=Number($('replay-step').value);$('replay-output').textContent=`${replayPly} / ${match.actions.length}`;renderGame();});$('return-live').addEventListener('click',()=>{replayPly=null;$('replay-step').value=match.actions.length;$('replay-output').textContent='Final';renderGame();});
   $('download-match').addEventListener('click',()=>download(`tic-tac-typed-${match.id}.json`,match));$('download-moves').addEventListener('click',()=>download(`tic-tac-typed-${match.id}-moves.csv`,movesCsv(match),'text/csv'));
   $('heatmap-source').addEventListener('change',renderHeatmap);$('export-all').addEventListener('click',exportAll);
+  $('login').addEventListener('click',loginStarted);
   $('logout').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST'});location.reload();}catch(e){notice(humanMessage(e));}});
   document.addEventListener('keydown',event=>{if(/^[1-9]$/.test(event.key)&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)&&!document.querySelector('dialog[open]')&&!$('view-play').hidden)place(Number(event.key)-1);});
   renderGame();if(location.hash==='#reports')showView('reports',false);

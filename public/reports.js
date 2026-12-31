@@ -1,6 +1,7 @@
 /** The Reports view: own record, community, match and decision explorers, the per-turn Jev log and Jagged evidence.
  *  Reads only. Nothing here starts a match, asks Jev anything, or sends a report anywhere. */
 import {reportGame as game} from './report-game.js';
+import {trackReport} from './track.js';
 
 const $=id=>document.getElementById(id);
 const el=(tag,text=null,className=null)=>{const node=document.createElement(tag);if(text!==null)node.textContent=String(text);if(className)node.className=className;return node;};
@@ -81,6 +82,8 @@ export function initReports({api,state,message,notice,download,movesCsv,csv,sour
     for(const t of tabs()){const on=t.dataset.report===name;t.setAttribute('aria-selected',String(on));t.setAttribute('tabindex',on?'0':'-1');t.classList.toggle('selected',on);$(`report-${t.dataset.report}`).hidden=!on;if(on&&focus)t.focus();}
     load();
   }
+  /** A tab the player picked, unlike one the page shows by itself. */
+  function pickTab(name,focus){if(name!==tab)trackReport(name);showTab(name,focus);}
   function load(){
     if(!visible)return;
     if(tab==='log')return renderLog();
@@ -149,7 +152,7 @@ export function initReports({api,state,message,notice,download,movesCsv,csv,sour
   }
   async function openMatch(id,ply=null){
     const live=state().match;
-    try{logged=live?.id===id?null:await api(`/api/matches/${id}`);chosen=ply?ply-1:null;evidence=null;showTab('log');$('log-title').focus();}
+    try{logged=live?.id===id?null:await api(`/api/matches/${id}`);chosen=ply?ply-1:null;evidence=null;showTab('log');trackReport('log');$('log-title').focus();}
     catch(e){notice(message(e));}
   }
 
@@ -231,11 +234,11 @@ export function initReports({api,state,message,notice,download,movesCsv,csv,sour
         review.replaceChildren(el('h3','Review: this is the whole file'),...(built.removed.length?[el('p',`Removed from your reason: ${built.removed.join(', ')}.`,'notice')]:[]),el('p','Labeled Jagged, for TypeSafe. It holds the position, Jev’s question and answer, timing, the exact score and your note. It has no player, Discord, session or match id. You choose where it goes.','muted'),pre,actions);
       }catch(e){status.textContent=e.message;}
     });
-    return block('Report this decision to TypeSafe','Makes a file labeled Jagged for you to check and download. Nothing is sent.',form,review);
+    return block('Report this decision to TypeSafe','Makes a file labeled Jagged for you to check and download. The file is not sent anywhere.',form,review);
   }
 
   // ---- Wiring ----
-  const list=[...tabs()];list.forEach((t,i)=>{t.addEventListener('click',()=>showTab(t.dataset.report));t.addEventListener('keydown',event=>{const to={ArrowRight:(i+1)%list.length,ArrowLeft:(i-1+list.length)%list.length,Home:0,End:list.length-1}[event.key];if(to===undefined)return;event.preventDefault();showTab(list[to].dataset.report,true);});});
+  const list=[...tabs()];list.forEach((t,i)=>{t.addEventListener('click',()=>pickTab(t.dataset.report));t.addEventListener('keydown',event=>{const to={ArrowRight:(i+1)%list.length,ArrowLeft:(i-1+list.length)%list.length,Home:0,End:list.length-1}[event.key];if(to===undefined)return;event.preventDefault();pickTab(list[to].dataset.report,true);});});
   const on=(prefix,run)=>{for(const name of ['difficulty','mark','config','days','outcome','ranked','source','quality','confidence'])$(`${prefix}-${name}`)?.addEventListener('change',()=>run());};
   on('record',loadRecord);on('community',()=>loadCommunity());on('matches',()=>loadMatches());on('decisions',()=>loadDecisions());
   for(const b of document.querySelectorAll('[data-scope]'))b.addEventListener('click',()=>{scope=b.dataset.scope;playerId=null;leaderNext=null;for(const x of document.querySelectorAll('[data-scope]')){x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b));}loadCommunity();loadLeaderboard();});
@@ -246,7 +249,7 @@ export function initReports({api,state,message,notice,download,movesCsv,csv,sour
   $('log-export').addEventListener('click',()=>{const m=shownMatch();if(m)download(`${game.slug}-${m.id}.json`,m);});$('log-csv').addEventListener('click',()=>{const m=shownMatch();if(m)download(`${game.slug}-${m.id}-moves.csv`,movesCsv(m),'text/csv');});
   showTab('record');
   return {
-    show(){visible=true;return load();},hide(){visible=false;},openMatch,
+    show(){visible=true;return load();},hide(){visible=false;},openMatch,current:()=>tab,
     /** The game moved on. Repaint only what follows it, and never under a report being written. */
     matchChanged(){const m=state().match;if(m&&['complete','void'].includes(m.status))for(const name of ['record','community','matches','decisions'])stale.add(name);if(visible&&(tab!=='log'||(!logged&&!evidence&&!['flag-reason','flag-better'].includes(document.activeElement?.id))))load();},
     refresh(){for(const name of ['record','community','matches','decisions'])stale.add(name);load();}

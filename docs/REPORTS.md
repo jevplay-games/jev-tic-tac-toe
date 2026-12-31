@@ -1,6 +1,6 @@
 # Reports
 
-Play and Reports are two views of one page. Opening Reports hides the board and its number keys; returning to Play shows the same game, move for move. `#reports` in the address opens Reports directly. Nothing in Reports starts a match, calls Jev or sends anything.
+Play and Reports are two views of one page. Opening Reports hides the board and its number keys; returning to Play shows the same game, move for move. `#reports` in the address opens Reports directly. Nothing in Reports starts a match, calls Jev or sends a file or its contents anywhere. On the live site Google Analytics counts which tabs are opened and which file types are saved ([event plan](GOOGLE-ANALYTICS.md)).
 
 | Tab | Holds | Who can read it |
 | --- | --- | --- |
